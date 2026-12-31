@@ -1,0 +1,27 @@
+# The parameters of the node. Copy this file and change the copy: without a change it listens to the first
+# person on the usual port. Every parameter is here with its default. The node reads them in the step `configure`.
+# Keep the decimal point where there is one: 8.0, not 8. ROS does not start the node without it.
+# More about each one: parameters/xsens_mvn_parameters.yaml, or `ros2 param describe /sensors/xsens_mvn <parameter>`.
+/**:
+  ros__parameters:
+    # --- the stream of MVN: it connects to this computer, so both must be in the same network ---
+    port: 9763                     # the one typed in the Network Streamer of MVN
+    character: 0                   # which person, when MVN streams several
+    connect_timeout: 8.0           # longest wait for the stream [s]
+    lost_timeout: 1.0              # lost after so long without new data [s]; a pause of MVN counts too
+    critical: [all]                # what must come: [all], [none], or some of [segments, joint_angles, center_of_mass, sensors]
+    time_source: estimate          # time of the messages: estimate (when it was measured) or arrival
+    remote_port: 6004              # of the Remote Control in the preferences of MVN; only ~/send_trigger needs it
+    remote_address: ""             # where it is asked; empty: the computer that streams; or a network, as 192.168.1.255
+
+    # --- the topics: what is true must be on in the Network Streamer of MVN too ---
+    publish_segments: true         # Linear Segment Kinematics and Angular Segment Kinematics
+    publish_joint_states: true     # Joint Angles
+    publish_center_of_mass: true   # Center of Mass
+    publish_inertial: false        # Motion Tracker Kinematics: what the sensors of the suit measure
+    frame: mvn_world               # name of the fixed frame of MVN, z up
+    magnetic_unit: 0.0             # only for ~/inertial: what 1 of the magnetometer is [T]; 0: not known, it is NaN
+
+    # --- /diagnostics ---
+    diagnostics_period: 1.0        # time between two messages, 1.0 to 10.0 [s]; a loss is looked for at the same time
+    low_data: 0.8                  # a warning when less than this part of the data arrives

@@ -1,0 +1,102 @@
+# Every parameter of the node, with its type, its default and what it means. config/xsens_mvn.yaml is the
+# file to copy. The library has more settings, with good defaults that are rarely changed:
+# xsens_mvn_client/types.hpp. One that you need here takes a block in this file and a line in settings.cpp.
+xsens_mvn:
+  # --- the stream of MVN ---
+  port:
+    type: int
+    default_value: 9763
+    description: "Port to listen on: the one typed in the Network Streamer of MVN."
+    validation:
+      bounds<>: [1, 65535]
+  character:
+    type: int
+    default_value: 0
+    description: "Which person, when MVN streams several. The first one is 0."
+    validation:
+      bounds<>: [0, 255]
+  connect_timeout:
+    type: double
+    default_value: 8.0
+    description: "Longest wait for the stream, in the step configure [s]."
+    validation:
+      gt<>: [0.0]
+  lost_timeout:
+    type: double
+    default_value: 1.0
+    description: "After so long without new data it is lost [s]. A pause of MVN counts too."
+    validation:
+      gt<>: [0.0]
+  critical:
+    type: string_array
+    default_value: ["all"]
+    description: "What must come: all, none, or some of segments, joint_angles, center_of_mass and sensors, as far as their
+      topics are on. Without it configure fails; when it is lost later, the node goes to unconfigured. What is not
+      critical is only a warning, and the rest goes on."
+    validation:
+      subset_of<>: [["all", "none", "segments", "joint_angles", "center_of_mass", "sensors"]]
+  time_source:
+    type: string
+    default_value: "estimate"
+    description: "The time of the messages: estimate (when it was measured, from the clock of MVN and the arrivals) or
+      arrival (when it arrived)."
+    validation:
+      one_of<>: [["estimate", "arrival"]]
+  remote_port:
+    type: int
+    default_value: 6004
+    description: "Port of the Remote Control in the preferences of MVN. Only ~/send_trigger needs it."
+    validation:
+      bounds<>: [1, 65535]
+  remote_address:
+    type: string
+    default_value: ""
+    description: "Where the Remote Control is asked: an address, or a whole network as 192.168.1.255. Empty: the computer that streams."
+
+  # --- the topics: what is true must be on in the Network Streamer of MVN too ---
+  publish_segments:
+    type: bool
+    default_value: true
+    description: "true: pose and motion of the 23 segments of the body, on ~/segments. MVN must send Linear
+      Segment Kinematics and Angular Segment Kinematics."
+  publish_joint_states:
+    type: bool
+    default_value: true
+    description: "true: the joint angles, on ~/joint_states. MVN must send Joint Angles."
+  publish_center_of_mass:
+    type: bool
+    default_value: true
+    description: "true: the center of mass of the body, on ~/center_of_mass. MVN must send Center of Mass."
+  publish_inertial:
+    type: bool
+    default_value: false
+    description: "true: what each sensor of the suit measures, on ~/inertial. MVN must send Motion Tracker
+      Kinematics."
+  frame:
+    type: string
+    default_value: "mvn_world"
+    description: "Name of the fixed frame of MVN, z up, for the headers of the segments and the center of mass."
+    validation:
+      not_empty<>: []
+  magnetic_unit:
+    type: double
+    default_value: 0.0
+    description: "Only for ~/inertial: what 1 of the magnetometer is [T]. Xsens does not say it: about the field
+      of the earth where the sensor was calibrated, 0.00005. 0: not known, and the magnetic field is NaN."
+    validation:
+      gt_eq<>: [0.0]
+
+  # --- /diagnostics ---
+  diagnostics_period:
+    type: double
+    default_value: 1.0
+    description: "Time between two messages on /diagnostics [s]. The node also looks at these moments for
+      what is lost."
+    validation:
+      bounds<>: [1.0, 10.0]
+  low_data:
+    type: double
+    default_value: 0.8
+    description: "A warning when less than this part of the data arrives, over the last 2 s, 0 to 1."
+    validation:
+      bounds<>: [0.0, 1.0]

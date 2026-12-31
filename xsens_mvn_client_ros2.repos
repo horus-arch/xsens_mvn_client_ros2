@@ -1,0 +1,11 @@
+# The two packages that this one needs and that apt does not have. In the src folder of a workspace:
+#   vcs import . < xsens_mvn_client_ros2/xsens_mvn_client_ros2.repos
+repositories:
+  xsens_mvn_client:
+    type: git
+    url: https://github.com/horus-arch/xsens_mvn_client.git
+    version: main
+  human_msgs:
+    type: git
+    url: https://github.com/horus-arch/human_msgs.git
+    version: main

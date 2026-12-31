@@ -1,0 +1,27 @@
+# At each commit, for the files that changed. Once in each clone: pre-commit install
+exclude: ^third_party/
+repos:
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: clang-format
+        entry: clang-format -i
+        language: system
+        files: \.(hpp|cpp)$
+      - id: cppcheck
+        name: cppcheck
+        entry: cppcheck
+        language: system
+        files: \.cpp$
+        args:
+          - --quiet
+          - --error-exitcode=1
+          - --std=c++17
+          - --language=c++
+          - --library=googletest
+          - --enable=warning,performance,portability
+          - --inline-suppr
+          - --suppress=missingIncludeSystem
+          # Without these two, cppcheck leaves out a file that uses them, and does not say it
+          - -DPLUGINLIB_EXPORT_CLASS(...)=
+          - -DRCLCPP_COMPONENTS_REGISTER_NODE(...)=

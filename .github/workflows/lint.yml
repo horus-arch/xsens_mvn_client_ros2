@@ -1,0 +1,32 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Needs no other repository, so it works also while those are private
+  format-and-cppcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-format cppcheck
+      - run: make check-format
+      - run: make cppcheck
+
+  tidy:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: src/xsens_mvn_client_ros2
+      - run: vcs import src < src/xsens_mvn_client_ros2/xsens_mvn_client_ros2.repos
+      - run: apt-get update && apt-get install -y clang-tidy && rosdep update && rosdep install --from-paths src --ignore-src -y
+      - run: source /opt/ros/jazzy/setup.bash && colcon build --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - run: make -C src/xsens_mvn_client_ros2 tidy WS=$PWD
